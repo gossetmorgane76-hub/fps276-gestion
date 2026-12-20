@@ -1,8 +1,8 @@
-# FPS 276 — Gestion opérationnelle, PWA V8.23.0
+# FPS 276 — Gestion opérationnelle, PWA V8.24.1
 
 ## Déploiement GitHub Pages (sans installation sur le PC)
 
-**Pour V8.23, exécuter d’abord FPS276_V8.23_INSTALLATION.sql dans Supabase.** Le résultat attendu est installation_v823 ; ne publier la PWA qu’après succès. Inclure impérativement rapport-v823.mjs dans les fichiers publics.
+**V8.24.1 : aucune migration SQL si V8.23 déjà installée.** Inclure impérativement rapport-v823.mjs, qr-engine-v824.js, qr-v824.mjs et navigation-v8241.mjs dans les fichiers publics. La messagerie reste facultative.
 
 1. Sur GitHub, ouvrir le dépôt `gossetmorgane76-hub/fps276-gestion`.
 2. **Sauvegarder le dépôt** si nécessaire. Décompresser ce ZIP sur son ordinateur (l'explorateur Windows suffit).
@@ -99,3 +99,71 @@ La PWA et l'archivage fonctionnent sans cette étape. L'envoi utilise une foncti
 - Tester les deux classeurs Excel et vérifier qu'ils utilisent les données réellement présentes. Vérifier qu'un chef n'a pas accès à l'export ni aux adresses et qu'un bénévole ne voit aucun module de rapports.
 - Tester l'envoi sur une adresse de recette autorisée uniquement après configuration de l'Edge Function et du fournisseur. Vérifier la réception, l'identifiant de réponse du fournisseur puis le refus du doublon.
 - Contrôles effectués hors production : 43 tests UI simulés (dont 31 de non-régression), 7 tests de génération JS, 13 tests Edge simulés. PDF de 111 références ouvert et vérifié sur 12 pages par MuPDF, XLSX ouverts par openpyxl. Le SQL n'a pas été exécuté dans un vrai PostgreSQL par le développeur et l'envoi réel n'a pas été effectué. La validation SQL et le test réel des PDF/Excel sont à faire sur le projet.
+
+## V8.24 — accès rapide au matériel et étiquettes QR
+
+**Aucune migration SQL.** La V8.24 réutilise le catalogue et les écrans métier
+de la V8.23. La messagerie Outlook est laissée de côté ; aucune nouvelle
+fonction Edge ni configuration de messagerie n'est requise pour le QR.
+
+- Dans **Inventaires**, choisir **Ouvrir avec un QR ou une référence** pour
+  coller un lien d'étiquette ou retrouver le matériel par son nom, sa
+  référence ou son emplacement. Administrateurs, logisticiens, chefs de
+  poste et chefs d'équipe actifs uniquement.
+- Dans **Inventaires > Imprimer les étiquettes QR**, choisir une ou plusieurs
+  références réelles ; la fonction ouvre le dialogue d'impression du
+  navigateur (imprimante ou « Enregistrer en PDF »). Réservé administrateurs
+  et logisticiens actifs. L'état du compte est relu avant l'impression.
+- Le QR contient uniquement un lien HTTPS stable vers l'identifiant et le
+  type de la fiche existante : aucun mot de passe, jeton, quantité ou statut.
+  Aucun service externe de création de QR. La bibliothèque QRCode (MIT)
+  est embarquée dans qr-engine-v824.js.
+- Utiliser l'appareil photo natif d'un iPhone ou Android pour lire le QR.
+  Après ouverture du lien et connexion par matricule si nécessaire,
+  le catalogue Supabase est consulté avant d'accéder à la fiche. Une
+  référence retirée du catalogue ou inaccessible est refusée.
+- Posséder une étiquette ne confère aucun droit ; aucune opération (inventaire,
+  remise en service, stock) n'est exécutée par le simple scan.
+- Internet requis comme pour le reste de la PWA. La lecture peut ouvrir
+  le navigateur du téléphone (le système ne garantit pas l'ouverture
+  dans l'instance PWA installée). Les étiquettes sont à imprimer et poser
+  physiquement ; vérifier la lisibilité et scanner une étiquette d'essai.
+- GitHub Pages : publier les fichiers de la V8.24 à la racine, en particulier
+  app.html, fps276-version.json, qr-engine-v824.js, qr-v824.mjs, et conserver
+  rapport-v823.mjs. Le ZIP est une livraison complète de la PWA existante ;
+  ne pas téléverser de secret ni de SQL.
+
+### Recette V8.24
+18 groupes de tests JavaScript simulés réussis : QR et URL valides, rejets des
+liens malformés, recherche, rôles, connexion différée, référence indisponible,
+contrôle frais des droits d'impression et préparation de deux étiquettes.
+Le navigateur Chromium local n'a pas démarré ; la mise en page papier et le
+scan par l'appareil photo d'un téléphone réel restent à valider après publication.
+Aucune opération, connexion Supabase réelle ou transmission n'a été exécutée.
+
+## V8.24.1 — menus filtrés selon les habilitations
+
+- Liste centrale d'affichage : seuls les modules réellement accessibles sont
+  créés dans le menu et la barre inférieure. Aucun onglet non habilité grisé.
+- Administrateur et logisticien : pilotage, stocks et réarmement, maintenance
+  et contrôles périodiques, rapports et exports. Administration des comptes :
+  administrateur uniquement.
+- Chefs de poste et d'équipe : inventaires, unités logistiques, anomalies,
+  mouvements, équipements et leurs rapports personnels, véhicules, sacs et
+  compte. Le module partagé Logistique est renommé Unités logistiques pour
+  distinguer l'accès opérationnel de la gestion globale du stock.
+- Bénévoles : véhicules, sacs et compte. Le bouton Inventaires de la barre
+  inférieure et le compteur des inventaires ouverts sont masqués.
+- Profil désactivé, inconnu ou sans session : aucun menu authentifié.
+- Au retour à l'accueil/au menu et au clic sur un module, le profil authentifié
+  est relu. Si une permission a été retirée, la route est refusée ; si la
+  vérification réseau échoue, les menus ne sont pas affichés. Un écran métier
+  déjà ouvert n'est pas automatiquement interrompu ; les contrôles SQL
+  existants restent l'autorité des droits côté serveur.
+- Les droits métier, RLS et RPC installés ne sont ni élargis ni modifiés.
+  Pas de migration, pas de configuration de messagerie.
+- 23 groupes de tests JavaScript des menus et habilitations (dont changements
+  de rôle et compte désactivé), ainsi que 18 groupes de non-régression QR,
+  ont réussi avec réponses et DOM simulés. Le test après déploiement avec les
+  comptes de recette Supabase reste nécessaire ; aucune connexion réelle ou
+  modification opérationnelle n'a été effectuée.
