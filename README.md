@@ -1,6 +1,8 @@
-# FPS 276 — Gestion opérationnelle, PWA V8.22.2
+# FPS 276 — Gestion opérationnelle, PWA V8.23.0
 
 ## Déploiement GitHub Pages (sans installation sur le PC)
+
+**Pour V8.23, exécuter d’abord FPS276_V8.23_INSTALLATION.sql dans Supabase.** Le résultat attendu est installation_v823 ; ne publier la PWA qu’après succès. Inclure impérativement rapport-v823.mjs dans les fichiers publics.
 
 1. Sur GitHub, ouvrir le dépôt `gossetmorgane76-hub/fps276-gestion`.
 2. **Sauvegarder le dépôt** si nécessaire. Décompresser ce ZIP sur son ordinateur (l'explorateur Windows suffit).
@@ -26,7 +28,7 @@
 - Les RPC `mon_compte_v821`, `tableau_global_v820`, `tableau_stock_v818`, `lots_stock_v818`, `historique_stock_v818`, `rearmement_v818`, `configurer_seuil_stock_v818`, `tableau_maintenance_v819`, `creer_plan_maintenance_v819`, `historique_maintenance_v819`, `enregistrer_intervention_v819` doivent être présentes ; les droits en SQL font autorité.
 - **Jamais de clé `sb_secret_` ou `service_role` dans les fichiers publics de GitHub Pages**. La PWA utilise uniquement la clé publique `sb_publishable_`.
 
-## Limites importantes
+## Limites de la livraison V8.22.1 (historique)
 
 - Les nouveaux écrans ont été **implémentés et contrôlés sur contrats SQL et données simulées** ; ils n'ont pas encore été testés avec un compte réel ou un envoi SMTP réel depuis cette livraison.
 - Les immobilisations critiques sont déclenchables **manuellement, après confirmation**, uniquement par les rôles habilités. Aucun cron automatique n'est activé, et aucune remise en service automatique.
@@ -66,3 +68,34 @@
 ### Recette locale V8.22.2
 
 31 tests automatisés avec réponses simulées réussis : navigation, fusion, cinq rôles actifs, compte désactivé, anonyme, refus accès direct et soumission non habilitée, non-régression stock et récupération. Aucun test de connexion réelle après déploiement.
+
+## V8.23 — Rapports d'inventaire, exports et transmission
+
+### Déploiement (ordre)
+1. Supabase > SQL Editor : exécuter le fichier séparé FPS276_V8.23_INSTALLATION.sql. La transaction crée uniquement trois tables privées et les RPC du module. Elle ne modifie aucun inventaire, stock, compte, ni statut opérationnel. L'installation vérifie les privilèges et teste les lectures sur les profils existants (14 résultats OK si tous les profils sont disponibles). Si erreur, ne pas déployer ; transmettre le message SQL.
+2. GitHub : publier intégralement les fichiers de ce ZIP, notamment **rapport-v823.mjs**. Ne pas téléverser le SQL ni le fichier Edge dans le dépôt public. L'application existante reste connectée via la clé publique.
+3. Déconnecter/reconnecter l'application après mise à jour. Aucun logiciel à installer sur le PC.
+
+### Rapports et exports
+- Véhicule, sac ou unité : ouvrir un inventaire **terminé**, utiliser « Rapport PDF de l'inventaire ». Le serveur fige les lignes validées, lots, équipements et les détails connus au moment de génération ; un rapport par inventaire, réouvert ensuite depuis l'historique.
+- Administrateur/logisticien : « Rapports et exports », historique de tous les rapports, export Excel des stocks (5 feuilles) ou des anomalies (2 feuilles), transmission PDF sur demande.
+- Chef de poste/équipe : « Mes rapports », uniquement ses propres inventaires avant/après mission terminés. Pas d'export global, pas d'accès à la configuration ni à l'envoi serveur. Bénévole et compte désactivé : pas de module.
+- Les PDF incluent les résultats persistés, les quantités finales lorsqu'elles existent et les informations de contrôle (dont l'O2 quand renseigné). Les champs finaux manquants sont affichés « Non renseigné » ; aucun résultat n'est recalculé. Un ancien inventaire sans lignes finalisées n'est pas archivé. Le document n'est pas une signature électronique.
+- Le PDF utilise les polices standard WinAnsi (les accents français et caractères typographiques usuels sont préservés ; certains caractères hors de cet alphabet sont translittérés ou remplacés par « ? »). Les fichiers XLSX conservent le texte Unicode ; les chaînes sont des cellules de texte, jamais des formules.
+- Un export est un instantané à la date de création, conservé dans Supabase. Aucun fichier PDF ou Excel n'est rendu public. Les octets sont générés à la demande à partir de l'instantané figé ; l'historique ne constitue pas un stockage binaire certifié.
+
+### Envoi des PDF (option à configurer, aucun mail envoyé à l'installation)
+La PWA et l'archivage fonctionnent sans cette étape. L'envoi utilise une fonction Edge dans Supabase et le fournisseur de messagerie Resend ; Supabase Auth/son SMTP de réinitialisation de mot de passe n'est pas un service d'envoi de pièces jointes pour l'application.
+1. Dans Supabase Dashboard > Edge Functions, créer une fonction nommée exactement **envoyer-rapport-v823** dans l'éditeur web. Coller intégralement le fichier séparé FPS276_V8.23_EDGE_ENVOYER_RAPPORT.ts dans index.ts et déployer. Si le contrôle gateway JWT legacy est incompatible avec les clés de signature du projet, la fonction peut être déployée sans ce contrôle legacy : elle exige elle-même le JWT et vérifie l'utilisateur auprès de Supabase Auth, puis les droits métier dans la base. Ne jamais retirer ces contrôles internes.
+2. Dans Edge Functions > Secrets, définir **RESEND_API_KEY** (clé du fournisseur) et **FPS276_REPORTS_FROM** (expéditeur vérifié, par exemple le nom de l'association suivi d'une adresse sur un domaine qu'elle est autorisée à utiliser). Les variables Supabase URL, ANON KEY et SERVICE ROLE KEY sont les secrets d'environnement Supabase existants ; ne jamais les mettre dans les fichiers GitHub ni les transmettre dans le chat. Les adresses de destination ne sont pas fournies par le client librement.
+3. Le domaine expéditeur doit être vérifié chez le fournisseur. Les restrictions/quota du fournisseur s'appliquent. Ne configurer que les destinataires autorisés à recevoir les rapports opérationnels.
+4. Dans la PWA, en tant qu'administrateur : Rapports et exports > Destinataires des rapports. Ajouter les adresses, sélectionner le type d'inventaire, activer.
+5. Ouvrir un rapport PDF archivé avec un compte habilité, sélectionner les destinataires, cliquer Envoyer le PDF par e-mail et confirmer. Un message séparé par adresse ; pas de diffusion automatique à la validation.
+6. L'état « Accepté par le fournisseur » signifie que le fournisseur a accepté la demande, pas une preuve de réception. Un échec certain est retentable ; un résultat incertain ou une demande en cours ne sera pas renvoyé automatiquement. En cas d'interruption vérifier les journaux du fournisseur et de la fonction ; la V8.23 ne comprend pas de réconciliation manuelle des états incertains.
+
+### Recette avant ouverture
+- SQL : vérifier installation_v823, validation_roles (14 tests attendus si tous les profils existent), 0 rapports/envois créés. 
+- Connecter un administrateur puis un chef ; créer le rapport d'un inventaire réel déjà validé, ouvrir le PDF et vérifier ses quantités/lots. Réouvrir le même inventaire pour vérifier l'identifiant d'archive inchangé.
+- Tester les deux classeurs Excel et vérifier qu'ils utilisent les données réellement présentes. Vérifier qu'un chef n'a pas accès à l'export ni aux adresses et qu'un bénévole ne voit aucun module de rapports.
+- Tester l'envoi sur une adresse de recette autorisée uniquement après configuration de l'Edge Function et du fournisseur. Vérifier la réception, l'identifiant de réponse du fournisseur puis le refus du doublon.
+- Contrôles effectués hors production : 43 tests UI simulés (dont 31 de non-régression), 7 tests de génération JS, 13 tests Edge simulés. PDF de 111 références ouvert et vérifié sur 12 pages par MuPDF, XLSX ouverts par openpyxl. Le SQL n'a pas été exécuté dans un vrai PostgreSQL par le développeur et l'envoi réel n'a pas été effectué. La validation SQL et le test réel des PDF/Excel sont à faire sur le projet.
