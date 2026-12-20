@@ -1,5 +1,5 @@
 // FPS 276 — navigation en ligne, sans cache des données métier ni des justificatifs.
-const APP_PAGES = new Set(['app.html','recette-v7.html','recette-v8-3.html','recette-v8-4.html','recette-v8-4-1.html']);
+const APP_PAGES = new Set(['app.html','index.html','recette-v7.html','recette-v8-3.html','recette-v8-4.html','recette-v8-4-1.html']);
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',event=>{
