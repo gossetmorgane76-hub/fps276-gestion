@@ -1,8 +1,8 @@
-# FPS 276 — Gestion opérationnelle, PWA V8.24.1
+# FPS 276 — Gestion opérationnelle, PWA V8.25.0
 
 ## Déploiement GitHub Pages (sans installation sur le PC)
 
-**V8.24.1 : aucune migration SQL si V8.23 déjà installée.** Inclure impérativement rapport-v823.mjs, qr-engine-v824.js, qr-v824.mjs et navigation-v8241.mjs dans les fichiers publics. La messagerie reste facultative.
+**V8.25 : exécuter le SQL d’installation V8.25 dans Supabase avant de publier cette mise à jour.** Inclure impérativement les modules existants et les trois fichiers hors connexion : hors-ligne.html, hors-ligne-v825.mjs, brouillons-v825.mjs dans les fichiers publics. La messagerie reste facultative.
 
 1. Sur GitHub, ouvrir le dépôt `gossetmorgane76-hub/fps276-gestion`.
 2. **Sauvegarder le dépôt** si nécessaire. Décompresser ce ZIP sur son ordinateur (l'explorateur Windows suffit).
@@ -167,3 +167,77 @@ Aucune opération, connexion Supabase réelle ou transmission n'a été exécut�
   ont réussi avec réponses et DOM simulés. Le test après déploiement avec les
   comptes de recette Supabase reste nécessaire ; aucune connexion réelle ou
   modification opérationnelle n'a été effectuée.
+
+## V8.25 — inventaires avec brouillons hors connexion
+
+### Déploiement
+1. Dans le SQL Editor Supabase, exécuter le fichier FPS276_V8.25_INSTALLATION.sql.
+   Deux RPC SECURITY INVOKER sont ajoutées, sans modifier les données ni élargir
+   les politiques RLS. Le résultat attendu est installation_v825.
+2. Exécuter le fichier FPS276_V8.25_TESTS.sql. Les tests utilisent des révisions
+   volontairement différentes, ne créent aucun inventaire, et finissent par
+   ROLLBACK. En l'absence de session ouverte ou de ligne simple, certains tests
+   sont NON_TESTE. Un échec de droits ou de verrouillage doit être examiné
+   avant de synchroniser les comptes concernés.
+3. Publier tout le dossier de la PWA sur GitHub Pages et recharger en ligne.
+   Vérifier le numéro 8.25.0. Si la préparation indique que le cache de secours
+   n'est pas prêt, fermer/rouvrir la PWA en ligne pour laisser le service worker
+   terminer l'installation. Aucun logiciel à installer sur le PC.
+
+### Utilisation
+- Connecté, créer **ou ouvrir son propre inventaire en cours** puis choisir
+  « Préparer cet inventaire hors connexion ». Les types avant/après mission
+  sont disponibles selon le rôle, et périodique pour gestionnaire.
+  Remise en service et création de session exclusivement en ligne.
+- Une phrase secrète de 10 caractères minimum, différente du mot de passe
+  Supabase, protège le brouillon. Ne pas utiliser un appareil partagé.
+  Le brouillon contient les références et les relevés, pas de jeton ou de clé.
+  Il est chiffré AES-GCM (clé dérivée PBKDF2-SHA256, sel et IV aléatoires),
+  dans IndexedDB sur cet appareil. La phrase secrète n'est pas enregistrée.
+- Ouvrir les relevés locaux, choisir le brouillon et le déverrouiller.
+  En mode avion, y compris après fermeture de la PWA, la coque statique
+  préparée s'ouvre. Chaque article est enregistré explicitement sur l'appareil.
+- En ligne, se reconnecter au **même compte auteur**, ouvrir **Inventaires >
+  Brouillons hors connexion**, déverrouiller, puis confirmer **Synchroniser les
+  lignes prêtes**. Le serveur compare une empreinte de révision calculée à
+  la préparation et vérifie les droits et la session ouverte avant chaque saisie.
+- Saisies simples des trois types d'inventaires : synchronisation prévue.
+  Suivi détaillé des lots et contrôles d'équipements des unités logistiques :
+  réutilise le moteur V8.9.2, qui calcule et vérifie les quantités utilisables.
+  Les détails suivis des véhicules/sacs (lots, série, O2) et suivis combinés
+  restent à reprendre manuellement dans l'écran connecté ; le relevé des
+  quantités et notes est conservé dans le brouillon, aucun ancien détail
+  sensible ne peut être considéré comme contrôlé automatiquement.
+- En cas de conflit ou réponse non confirmée, le relevé reste lisible mais
+  n'est pas renvoyé automatiquement. Vérifier la fiche en ligne, reprendre
+  manuellement les lignes en cause, puis supprimer explicitement le brouillon.
+  Sur cet appareil, un brouillon restant pour la session empêche sa validation
+  finale tant qu'il n'a pas été repris/supprimé. Cette protection locale ne
+  peut pas détecter les brouillons présents sur un autre appareil.
+- Le serveur reste l'autorité : aucune validation, immobilisation/remise en
+  service ou mise à jour du stock n'est déclenchée simplement en mode hors
+  connexion ou par la synchronisation d'une ligne. Les déclencheurs métier
+  existants restent applicables aux véritables saisies synchronisées.
+- Un brouillon de plus de 72 h reste lisible mais n'est plus synchronisable dans
+  l'interface : reprendre les contrôles physiquement. La durée repose sur
+  l'horloge de l'appareil ; les droits et révisions sont contrôlés côté serveur
+  indépendamment de ce délai.
+- Pas de synchronisation en arrière-plan, pas de compte fictif, pas de cache
+  des réponses Supabase, pas de stockage de session supplémentaire. Maximum
+  8 brouillons de 1 à 500 lignes par appareil. Pas de sauvegarde distante
+  des brouillons : perte de phrase secrète, nettoyage du navigateur ou
+  perte de l'appareil entraînent leur perte. Une copie de secours papier
+  reste possible selon les procédures de l'association.
+- Ne pas utiliser opérationnellement avant recette réelle sur Android et
+  iPhone ; le déploiement ne constitue pas un contrôle d'inventaire réel.
+
+### Contrôles effectués
+19 groupes de tests JavaScript (chiffrement réel WebCrypto, IndexedDB et
+service worker simulés, validation des relevés, protection des révisions
+locales), 23 tests de menus et 18 tests QR réussis. Vérification syntaxique JS
+et intégrité du ZIP. Aucun PostgreSQL ni navigateur fonctionnel disponible
+pour exécuter le SQL et le scénario mode avion réel dans cet environnement.
+Les RPC SECURITY INVOKER ne contournent pas les permissions existantes :
+si les droits de verrouillage de session des anciennes tables sont trop
+restrictifs, la synchronisation échoue sans écriture ; traiter alors la
+recette SQL avant utilisation. Le module Outlook n'est pas modifié.
