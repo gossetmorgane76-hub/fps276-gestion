@@ -2306,14 +2306,23 @@ async function dotationO2Final9(){
  try{
   const d=await rpc817('lire_dotation_oxygene_final_v9');if(!active84(g)||!isAdmin50())return;wait.remove();
   if(!d?.snapshot||!Array.isArray(d.snapshot.sacs)||!Array.isArray(d.snapshot.articles)||!Array.isArray(d.cibles))throw Error('Diagnostic non reconnu.');
-  const top=sectionCard(p,'Référentiel commun');line822(top,'Code',d.snapshot.modele?.code);line822(top,'Version',d.snapshot.modele?.version);line822(top,'Révision V9',d.applique?'Appliquée':'À valider');
-  message84(top,'Référence : fiche VPSP 020. Quatre paires de gants par taille S, M, L, XL ; deux FFP2 ; filtre maintenu. Aucune quantité trouvée, péremption, pression ou conformité n’est préremplie.');
+  // Conserver les informations de décision uniquement avant l'approbation.
+  const appliquee=d.applique===true;
+  if(!appliquee){
+   const top=sectionCard(p,'Référentiel commun');line822(top,'Code',d.snapshot.modele?.code);line822(top,'Version',d.snapshot.modele?.version);line822(top,'Révision V9','À valider');
+   message84(top,'Référence : fiche VPSP 020. Quatre paires de gants par taille S, M, L, XL ; deux FFP2 ; filtre maintenu. Aucune quantité trouvée, péremption, pression ou conformité n’est préremplie.');
+  }
   const target=(a)=>d.cibles.find(t=>t.categorie===a.categorie&&t.article===a.nom)?.quantite??(a.categorie==='Pochettes frontales'&&['couverture de survie','couvertures de survie'].includes(a.nom.toLowerCase())?2:null);
-  const scope=sectionCard(p,'Sacs concernés');
+  const scope=sectionCard(p,'Sacs concernés ('+d.snapshot.sacs.length+')');
+  if(appliquee)line822(scope,'Dotation V9','Appliquée');
   for(const s of d.snapshot.sacs){const x=sectionCard(scope,s.reference);line822(x,'État',human84(s.statut));line822(x,'Dotations actives',s.dotations_actives?.length);line822(x,'Inventaires ouverts',s.inventaires_ouverts);if(s.vehicule_id)line822(x,'À demeure',s.affectation_permanente?'Oui':'Non confirmé');button(x,'Ouvrir le sac',()=>navigate84(()=>sacDetail86(s.id)));}
-  const lines=sectionCard(p,'Comparaison du référentiel');
-  for(const a of d.snapshot.articles.filter(a=>a.actif&&a.categorie_active)){
-   const x=sectionCard(lines,a.nom);line822(x,'Compartiment',a.categorie);line822(x,'Quantité actuelle',a.quantite_theorique);line822(x,'Quantité proposée',target(a)??a.quantite_theorique);
+  const articlesActifs=d.snapshot.articles.filter(a=>a.actif&&a.categorie_active);
+  const lines=sectionCard(p,appliquee?'Matériel de la dotation ('+articlesActifs.length+' lignes)':'Comparaison du référentiel');
+  if(appliquee)message84(lines,'Quantités théoriques par sac. Les relevés réels sont à saisir dans les inventaires.');
+  for(const a of articlesActifs){
+   const x=sectionCard(lines,a.nom);line822(x,'Compartiment',a.categorie);
+   if(appliquee){line822(x,'Quantité attendue',String(a.quantite_theorique??'Non renseignée')+(a.unite?' '+a.unite:''));}
+   else{line822(x,'Quantité actuelle',a.quantite_theorique);line822(x,'Quantité proposée',target(a)??a.quantite_theorique);}
    if(a.suivi_pression_oxygene)message84(x,'Paramètres de pression, capacité et contrôles inchangés.');
   }
   for(const t of d.cibles.filter(t=>!d.snapshot.articles.some(a=>a.actif&&a.categorie_active&&a.categorie===t.categorie&&a.nom===t.article)))message84(lines,'Ligne absente : '+t.categorie+' / '+t.article+'. La migration sera refusée.');
