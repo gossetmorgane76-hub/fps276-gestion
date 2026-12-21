@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#151b42"><title>FPS 276 — Activation du compte</title>
+<link rel="icon" href="./fps276-icon-v8-192.png"><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#26305d,#080d20 75%);color:#fff;font:16px system-ui;padding:20px}main{width:min(100%,440px);padding:24px;border:1px solid #414a72;border-radius:20px;background:#11182f}h1{font-size:25px;margin:12px 0}img{width:62px}label{display:block;margin:16px 0 6px}input,button{width:100%;font:inherit;border:1px solid #555e81;border-radius:10px;padding:12px}input{background:#080d20;color:#fff}button{background:#e8c665;color:#161b2d;font-weight:700;margin:18px 0;cursor:pointer}button:disabled{opacity:.55}p{line-height:1.55}a{color:#f5d76e}form[hidden]{display:none}
+</style></head><body><main><img src="./fps276-icon-v8-192.png" alt="FPS 276"><h1>Activer mon compte FPS 276</h1><p id="notice" role="status" aria-live="polite">Vérification de l’invitation sécurisée…</p>
+<form id="recovery" hidden><label for="pw">Nouveau mot de passe (12 caractères minimum)</label><input id="pw" type="password" minlength="12" maxlength="128" autocomplete="new-password" required><label for="confirm">Confirmation du mot de passe</label><input id="confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required><button id="save" type="submit">Enregistrer mon mot de passe</button></form>
+<p><a href="./app.html">Retour à la connexion</a></p><noscript>JavaScript est indispensable pour vérifier ce lien.</noscript></main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const hash=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search);
+const type=hash.get('type')||query.get('type'),tokenHash=query.get('token_hash'),access=hash.get('access_token'),refresh=hash.get('refresh_token');
+const invalid=hash.has('error')||hash.has('error_code')||query.has('error')||query.has('error_code');
+history.replaceState(null,'',location.pathname);
+let inviteClient=null,verifiedUser=null,busy=false;
+async function eligible(){
+ const {data,error}=await inviteClient.auth.getUser();
+ if(error||!data?.user?.id||!data.user.email_confirmed_at)throw Error('Adresse non confirmée.');
+ const state=await inviteClient.rpc('etat_mon_invitation_final_v9');
+ if(state.error||state.data?.eligible!==true)throw Error('Invitation non disponible.');
+ return {id:data.user.id,matricule:state.data.matricule};
+}
+async function initialize(){
+ try{
+  if(invalid||type!=='invite'||!(tokenHash||(access&&refresh)))throw Error('Lien absent ou invalide.');
+  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  inviteClient=createClient('https://llenajxazrnsmpppttjf.supabase.co','sb_publishable_G4pjEb6RAz1UwAgOkoFQvg_8G1BI90l',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'fps276-invite-isolated-v9'}});
+  const result=tokenHash?await inviteClient.auth.verifyOtp({token_hash:tokenHash,type:'invite'}):await inviteClient.auth.setSession({access_token:access,refresh_token:refresh});
+  if(result.error||!result.data?.session)throw Error('Invitation expirée.');
+  const who=await eligible();verifiedUser=who.id;
+  $('notice').textContent='Invitation vérifiée pour le matricule '+who.matricule+'. Choisis ton mot de passe.';
+  $('recovery').hidden=false;
+ }catch{$('notice').textContent='Invitation invalide, expirée ou pas encore enregistrée. Contacte l’administrateur, ne crée pas un deuxième compte.';}
+}
+$('recovery').onsubmit=async e=>{
+ e.preventDefault();if(!verifiedUser||busy||!$('recovery').reportValidity())return;
+ const password=$('pw').value;
+ if(password.length<12||password.length>128||password!==$('confirm').value){$('notice').textContent='Les mots de passe doivent correspondre et comporter au moins 12 caractères.';return;}
+ busy=true;$('save').disabled=true;$('notice').textContent='Activation en cours…';
+ try{
+  const who=await eligible();if(who.id!==verifiedUser)throw Error('Session non vérifiée.');
+  const update=await inviteClient.auth.updateUser({password});if(update.error)throw Error('Mot de passe refusé.');
+  const r=await inviteClient.rpc('activer_mon_invitation_final_v9');
+  if(r.error||r.data?.succes!==true||r.data.matricule!==who.matricule)throw Error('Activation non confirmée.');
+  verifiedUser=null;$('recovery').hidden=true;$('pw').value='';$('confirm').value='';
+  $('notice').textContent='Compte activé. Connecte-toi avec ton matricule '+who.matricule+' et ton mot de passe.';
+  try{await inviteClient.auth.signOut({scope:'global'});}catch{}
+ }catch{$('notice').textContent='Activation non confirmée. Réessaie depuis cette page si possible, sinon contacte l’administrateur.';}
+ finally{busy=false;$('save').disabled=false;}
+};
+initialize();
+</script></body></html>

@@ -1,5 +1,5 @@
 // FPS 276 V8.25 — cache de secours statique uniquement. Aucune réponse Supabase.
-const OFFLINE_CACHE='fps276-offline-v855';
+const OFFLINE_CACHE='fps276-offline-v900';
 const STATIC=['hors-ligne.html','hors-ligne-v825.mjs','brouillons-v825.mjs','ligne-rc50.mjs'].map(x=>new URL(x,self.registration.scope).href);
 const SCOPE=new URL(self.registration.scope);
 const APP_PAGES=new Set(['app.html','index.html','recette-v7.html','recette-v8-3.html','recette-v8-4-1.html','recette-v8-4.html']);
@@ -21,12 +21,12 @@ self.addEventListener('fetch',event=>{
  if(STATIC.includes(u.href)&&req.mode!=='navigate'){
   event.respondWith(caches.open(OFFLINE_CACHE).then(c=>c.match(u.href)).then(r=>r||fetch(req,{cache:'no-store'})));return;
  }
- if(req.mode==='navigate'&&(APP_PAGES.has(name)||name===''||name==='hors-ligne.html'||name==='reinitialisation.html')){
+ if(req.mode==='navigate'&&(APP_PAGES.has(name)||name===''||name==='hors-ligne.html'||name==='reinitialisation.html'||name==='activation-v9.html')){
   event.respondWith((async()=>{
    try{const res=await fetch(req,{cache:'no-store'});if(res.ok||res.status<500)return res;throw Error('offline');}
    catch{
     // Ni lien de récupération Auth, ni jeton, ni données métier mis en cache.
-    if(name==='reinitialisation.html'||u.searchParams.get('type')==='recovery')return unavailable();
+    if(name==='reinitialisation.html'||name==='activation-v9.html'||u.searchParams.get('type')==='recovery'||u.searchParams.get('type')==='invite')return unavailable();
     const c=await caches.open(OFFLINE_CACHE);return await c.match(STATIC[0])||unavailable();
    }
   })());return;

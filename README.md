@@ -1,3 +1,9 @@
+# FPS 276 – Gestion opérationnelle – V9.0.0 (recette finale)
+
+**Commencer par [RECETTE-V9-FINALE.md](RECETTE-V9-FINALE.md)** : livraison additionnelle RC55 → V9, installation, dotations et contrôles. Les instructions et historiques ci-dessous concernent des versions antérieures et ne doivent pas être rejoués.
+
+---
+
 # FPS 276 — V9.0.0-RC41 (candidat frontend)
 
 **Commencer par [RECETTE-V9-RC41.md](RECETTE-V9-RC41.md).** Les instructions V8 ci-dessous sont laissées pour historique. Ne pas relancer les anciens SQL ni publier en production avant la recette V9.
