@@ -1,3 +1,5 @@
+> **Important : pour la base FPS 276 déjà migrée, utiliser GUIDE_PUBLICATION_V9.md. Ne pas rejouer la migration ou les scripts de recette.**
+
 # FPS 276 — V9.0.0, livraison de recette finale
 21 décembre 2026 — après RC55
 

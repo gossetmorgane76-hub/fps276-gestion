@@ -1,6 +1,6 @@
-# FPS 276 – Gestion opérationnelle – V9.0.0 (recette finale)
+# FPS 276 – Gestion opérationnelle – V9.0.0 (kit de publication)
 
-**Commencer par [RECETTE-V9-FINALE.md](RECETTE-V9-FINALE.md)** : livraison additionnelle RC55 → V9, installation, dotations et contrôles. Les instructions et historiques ci-dessous concernent des versions antérieures et ne doivent pas être rejoués.
+**Commencer par [GUIDE_PUBLICATION_V9.md](GUIDE_PUBLICATION_V9.md)**. La base FPS 276 existante a déjà reçu la migration et le correctif ; ne pas relancer les SQL. La publication logicielle ne vaut pas autorisation de mise en service des véhicules. Les instructions et historiques ci-dessous concernent des versions antérieures.
 
 ---
 
