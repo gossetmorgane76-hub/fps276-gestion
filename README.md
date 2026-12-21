@@ -1,4 +1,5 @@
-# FPS 276 — Gestion opérationnelle, PWA V8.25.0
+# FPS 276 — Gestion opérationnelle, PWA V8.25.1 (candidat graphique — base V8.25.0)
+Voir GRAPHISME-V8.25.1.md pour le périmètre et les limites de cette recette visuelle. Ne pas publier avant raccordement V9.
 
 ## Déploiement GitHub Pages (sans installation sur le PC)
 
