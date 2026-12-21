@@ -1,5 +1,6 @@
+import {mode50,validateAtomic50} from './ligne-rc50.mjs';
 // AES-GCM + PBKDF2; IndexedDB holds ciphertext only, no Supabase token.
-export const DB='fps276-releves-v825', STORE='brouillons', CACHE='fps276-offline-v825';
+export const DB='fps276-releves-v825', STORE='brouillons', CACHE='fps276-offline-v850';
 export const TYPES=['vehicule','sac','unite'];
 export const STATES=['bon_etat','deteriore','hors_service','manquant'];
 export const STATUS={pending:'À synchroniser',manual:'À compléter en ligne',synced:'Enregistré / identique',conflict:'Conflit — à vérifier',uncertain:'Résultat non confirmé — à vérifier'};
@@ -12,6 +13,7 @@ export const expired=d=>!Number.isFinite(Date.parse(d.prepared))||Date.now()-Dat
 export function canPrepare(s,uid,manager){return !!uid&&s?.auteur_id===uid&&s.statut==='en_cours'&&(['avant_mission','apres_mission'].includes(s.type_verification)||manager&&s.type_verification==='periodique');}
 export function lineMode(kind,l){
  if(l.verrouille)return 'locked';
+ if(l.atomique===true&&['sac','vehicule'].includes(kind))return mode50(l);
  if(!l.suivi)return 'simple';
  const mat=l.serie||l.fonctionnel||l.batterie||l.accessoires;
  if(kind!=='unite'||l.autre_suivi||l.oxygene||l.lot&&mat||!l.lot&&!mat)return 'manual';
@@ -36,6 +38,7 @@ const trim=(v,max=160)=>{const s=String(v??'').trim();if(s.length>max)throw Erro
 function flag(v,required){if(!required)return null;if(v===true||v==='true')return true;if(v===false||v==='false')return false;throw Error('Contrôle obligatoire.');}
 export function validateEntry(l,x){
  if(l.mode==='locked')throw Error('Ligne verrouillée.');
+ if(l.atomique===true)return validateAtomic50(l,x);
  const quantite=integer(x.quantite),etat=x.etat,observations=trim(x.observations,2000);
  if(!STATES.includes(etat)||(quantite===0)!==(etat==='manquant'))throw Error('Quantité et état incohérents.');
  let utilisable=null,lots=[],equipements=[];
@@ -110,5 +113,5 @@ export async function deleteLocal(v){
 export async function offlineReady(){
  if(!navigator.serviceWorker||!globalThis.caches||!globalThis.crypto?.subtle)return false;
  const c=await caches.open(CACHE);
- return !!(await c.match(new URL('./hors-ligne.html',location.href)))&&!!(await c.match(new URL('./brouillons-v825.mjs',location.href)))&&!!(await c.match(new URL('./hors-ligne-v825.mjs',location.href)))&&!!navigator.serviceWorker.controller;
+ return !!(await c.match(new URL('./ligne-rc50.mjs',location.href)))&&!!(await c.match(new URL('./hors-ligne.html',location.href)))&&!!(await c.match(new URL('./brouillons-v825.mjs',location.href)))&&!!(await c.match(new URL('./hors-ligne-v825.mjs',location.href)))&&!!navigator.serviceWorker.controller;
 }

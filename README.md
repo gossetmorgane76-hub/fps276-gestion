@@ -248,3 +248,6 @@ Les RPC SECURITY INVOKER ne contournent pas les permissions existantes :
 si les droits de verrouillage de session des anciennes tables sont trop
 restrictifs, la synchronisation échoue sans écriture ; traiter alors la
 recette SQL avant utilisation. Le module Outlook n'est pas modifié.
+
+## RC50 XXL — 21/12/2026
+Voir RECETTE-V9-RC50.md et la seule migration additionnelle dans sql/. Ne pas mettre en production avant recette complète.

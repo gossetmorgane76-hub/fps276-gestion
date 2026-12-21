@@ -1,3 +1,4 @@
+import {EQUIPMENT_FIELDS50,CHECKS50,OXYGEN50} from './ligne-rc50.mjs';
 import {listDrafts,decryptDraft,saveLocal,deleteLocal,validateEntry,expired,summary,STATUS,STATES} from './brouillons-v825.mjs';
 const root=document.getElementById('content'),status=document.getElementById('status');
 let unlocked=null,busy=false,dirty=false;
@@ -6,7 +7,7 @@ const button=(parent,text,fn,primary=false)=>{const a=e('button',text,parent);a.
 const msg=(text,error=false)=>{status.textContent=text;status.className=error?'error':'notice';if(!text)status.className='';};
 const field=(p,label,type,value='',opts=null)=>{const l=e('label',label,p),x=e(opts?'select':type==='textarea'?'textarea':'input',null,l);if(opts){for(const [v,t] of opts){const z=e('option',t,x);z.value=v;}}else if(type!=='textarea')x.type=type;x.value=value??'';return x;};
 const states=[['','Choisir'],...STATES.map(x=>[x,({bon_etat:'Bon état',deteriore:'Détérioré',hors_service:'Hors service',manquant:'Manquant'})[x]])];
-const labelMode={simple:'Quantités et état',lots:'Contrôle détaillé des lots',equipment:'Contrôle des équipements',manual:'Relevé à compléter en ligne',locked:'Ligne déjà validée'};
+const labelMode={atomic:'Contrôles détaillés et O₂',simple:'Quantités et état',lots:'Contrôle détaillé des lots',equipment:'Contrôle des équipements',manual:'Relevé à compléter en ligne',locked:'Ligne déjà validée'};
 const prettyDate=x=>new Date(x).toLocaleString('fr-FR');
 function canLeave(){return !busy&&(!dirty||confirm('Quitter la saisie non enregistrée ?'))}
 window.addEventListener('beforeunload',event=>{if(dirty||busy){event.preventDefault();event.returnValue='';}});
@@ -54,7 +55,7 @@ function openLine(l){
  function addLot(a={}){
   if(entries.length>=500)return;const box=e('section',null,details);box.className='card';e('strong','Lot constaté',box);
   const fields={quantite:field(box,'Quantité du lot','number',a.quantite),numero_lot:field(box,'Numéro de lot','text',a.numero_lot),date_peremption:field(box,'Péremption','date',a.date_peremption),etat:field(box,'État du lot','text',a.etat||'',[['','Choisir'],['bon_etat','Bon état'],['deteriore','Détérioré'],['emballage_endommage','Emballage endommagé']])};
-  fields.quantite.min=1;fields.quantite.step=1;fields.quantite.required=fields.date_peremption.required=fields.etat.required=true;fields.numero_lot.maxLength=160;const item={box,fields};entries.push(item);button(box,'Retirer le lot',()=>remove(item));
+  fields.quantite.min=1;fields.quantite.step=1;fields.quantite.required=fields.date_peremption.required=fields.etat.required=true;fields.numero_lot.maxLength=160;if(l.atomique)fields.observations=field(box,'Observations','text',a.observations);const item={box,fields,kind:'lot'};entries.push(item);button(box,'Retirer le lot',()=>remove(item));
  }
  function addEquipment(a={}){
   if(entries.length>=500)return;const box=e('section',null,details);box.className='card';e('strong','Équipement constaté',box);
@@ -63,18 +64,21 @@ function openLine(l){
   for(const [flag,key,label] of [['fonctionnel','test_fonctionnel','Test fonctionnel'],['batterie','batterie_conforme','Batterie'],['accessoires','accessoires_conformes','Accessoires']])if(l[flag]){
    fields[key]=field(box,label,'text',a[key]==null?'':String(a[key]),[['','Choisir'],['true','Conforme'],['false','Non conforme']]);fields[key].required=true;
   }
-  const item={box,fields};entries.push(item);button(box,'Retirer l’équipement',()=>remove(item));
+  if(l.atomique){for(const [key,label,type] of EQUIPMENT_FIELDS50)if(!fields[key])fields[key]=field(box,label,type,a[key]);
+   if(l.oxygene){fields.pression_constatee_bars=field(box,'Pression constatée (bars)','number',a.pression_constatee_bars);fields.pression_constatee_bars.required=true;fields.pression_constatee_bars.step='0.01';fields.date_peremption_oxygene=field(box,'Péremption oxygène','date',a.date_peremption_oxygene);fields.date_peremption_oxygene.required=true;for(const [key,label] of OXYGEN50){fields[key]=field(box,label,'text',a[key]==null?'':String(a[key]),[['','Choisir'],['true','Conforme'],['false','Non conforme']]);fields[key].required=true;}}}
+  const item={box,fields,kind:'equipment'};entries.push(item);button(box,'Retirer l’équipement',()=>remove(item));
  }
- if(l.mode==='lots'){(x.lots||[]).forEach(addLot);button(f,'Ajouter un lot',()=>{addLot();dirty=true});}
- if(l.mode==='equipment'){(x.equipements||[]).forEach(addEquipment);button(f,'Ajouter un équipement',()=>{addEquipment();dirty=true});}
+ if(l.mode==='lots'||l.mode==='atomic'&&l.lot&&!l.oxygene){(x.lots||[]).forEach(addLot);button(f,'Ajouter un lot',()=>{addLot();dirty=true});}
+ if(l.mode==='equipment'||l.mode==='atomic'&&l.serie){(x.equipements||[]).forEach(addEquipment);button(f,'Ajouter un équipement',()=>{addEquipment();dirty=true});}
  const obs=field(f,l.mode==='manual'?'Détails à reprendre en ligne (obligatoires)':'Observations','textarea',x.observations);obs.maxLength=2000;obs.required=l.mode==='manual';
+ const motif=l.atomique&&l.details_existants?field(f,'Motif de correction des détails existants','textarea',x.motif):null;if(motif){motif.maxLength=1000;motif.required=true;}
  function adjust(){if(q.value==='0'){state.value='manquant';if(util)util.value='0';}else if(state.value==='manquant'){state.value='';if(util)util.value='';}if(util){if(state.value==='bon_etat')util.value=q.value;else if(['manquant','hors_service'].includes(state.value))util.value='0';util.readOnly=['bon_etat','manquant','hors_service'].includes(state.value);}}
  q.oninput=state.onchange=adjust;f.addEventListener('input',()=>dirty=true);f.addEventListener('change',()=>dirty=true);
  const send=e('button','Enregistrer le relevé local',f);send.className='primary full';send.type='submit';
  f.onsubmit=async ev=>{ev.preventDefault();if(busy||!f.reportValidity())return;
   const old=l.entry,oldStatus=l.status;
-  try{const data=entries.map(a=>Object.fromEntries(Object.entries(a.fields).map(([k,v])=>[k,v.value])));
-   l.entry=validateEntry(l,{quantite:q.value,etat:state.value,utilisable:util?.value,observations:obs.value,lots:l.mode==='lots'?data:[],equipements:l.mode==='equipment'?data:[]});
+  try{const data=kind=>entries.filter(a=>a.kind===kind).map(a=>Object.fromEntries(Object.entries(a.fields).map(([k,v])=>[k,v.value])));
+   l.entry=validateEntry(l,{quantite:q.value,etat:state.value,utilisable:util?.value,observations:obs.value,motif:motif?.value,lots:data('lot'),equipements:data('equipment')});
    l.status=l.mode==='manual'?'manual':'pending';busy=true;send.disabled=true;await saveLocal(unlocked);dirty=false;busy=false;showDraft();msg('Relevé chiffré enregistré sur cet appareil.');
   }catch(err){l.entry=old;l.status=oldStatus;msg(err.message,true)}finally{busy=false;send.disabled=false;}
  };
