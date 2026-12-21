@@ -1,3 +1,9 @@
+# FPS 276 — V9.0.0-RC41 (candidat frontend)
+
+**Commencer par [RECETTE-V9-RC41.md](RECETTE-V9-RC41.md).** Les instructions V8 ci-dessous sont laissées pour historique. Ne pas relancer les anciens SQL ni publier en production avant la recette V9.
+
+---
+
 # FPS 276 — Gestion opérationnelle, PWA V8.25.1 (candidat graphique — base V8.25.0)
 Voir GRAPHISME-V8.25.1.md pour le périmètre et les limites de cette recette visuelle. Ne pas publier avant raccordement V9.
 
