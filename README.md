@@ -251,3 +251,6 @@ recette SQL avant utilisation. Le module Outlook n'est pas modifié.
 
 ## RC50 XXL — 21/12/2026
 Voir RECETTE-V9-RC50.md et la seule migration additionnelle dans sql/. Ne pas mettre en production avant recette complète.
+
+## V9.0.0-RC55 XXL
+Consulter [RECETTE-V9-RC55.md](RECETTE-V9-RC55.md) avant déploiement. RC55 nécessite RC50. Le verrou VPSP/O₂ et les protections existantes sont conservés.
