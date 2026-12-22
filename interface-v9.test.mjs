@@ -91,3 +91,8 @@ test('interface QR : passe exclusivement par scanner_qr_v9, puis fiche sur actio
 test('interface QR : le bénévole ne voit aucun bouton de vérification',async()=>{const h=qrHarness('benevole');await h.scan(h.code);assert.ok(h.data.all().some(n=>n.textContent==='Ouvrir la fiche'));assert.equal(h.data.all().some(n=>n.textContent==='Vérifier avant DPS'),false);});
 test('interface QR : refus SQL n’ouvre aucune fiche',async()=>{const h=qrHarness('benevole');h.error={code:'42501',message:'Acces interdit'};await h.scan(h.code);assert.equal(h.opened,null);assert.equal(h.data.all().some(n=>n.textContent==='Ouvrir la fiche'),false);});
 test('interface QR : code V8 et compte désactivé ne déclenchent aucun appel',async()=>{const h=qrHarness();await h.scan('vehicule.'+car.id);assert.equal(h.calls.length,0);const d=qrHarness('desactive');await d.scan(d.code);assert.equal(d.calls.length,0);});
+test('V9.0.1 : nom du DPS saisi dans le contrôle conducteur et envoyé dans les observations authentifiées',async()=>{
+ const h=harness();const f=await h.open('avant_mission');h.fill(f);f.all().find(n=>n.name==='nom_dps').value='Match au Kindarena';await h.send(f);
+ const call=h.calls.at(-1);assert.equal(call.name,'enregistrer_verification_vehicule_complete_v9');assert.match(call.p.p_controles.observations,/^DPS : Match au Kindarena/);
+ assert.equal(call.p.p_materiels.length,2);
+});

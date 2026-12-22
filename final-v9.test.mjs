@@ -51,7 +51,7 @@ test('catalogue : proposition isolée et concurrence',()=>{
  assert.match(sql,/ALTER TABLE public\.propositions_dotations_final_v9 ENABLE ROW LEVEL SECURITY/);
 });
 test('versions, transaction et syntaxe JS des nouvelles pages',()=>{
- assert.equal(JSON.parse(read('fps276-version.json')).version,'9.0.0');
+ assert.equal(JSON.parse(read('fps276-version.json')).version,'9.0.1');
  assert.match(sql,/BEGIN;/);assert.match(sql,/COMMIT;/);
  const es=stripTypeScriptTypes(edge).replace(/^import .*?;\n/m,'');new vm.Script(es);
  const activation=act.match(/<script type="module">([\s\S]*?)<\/script>/)[1];new vm.Script(activation);

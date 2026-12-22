@@ -1,5 +1,5 @@
 // FPS 276 V8.25 — cache de secours statique uniquement. Aucune réponse Supabase.
-const OFFLINE_CACHE='fps276-offline-v900';
+const OFFLINE_CACHE='fps276-offline-v901';
 const STATIC=['hors-ligne.html','hors-ligne-v825.mjs','brouillons-v825.mjs','ligne-rc50.mjs'].map(x=>new URL(x,self.registration.scope).href);
 const SCOPE=new URL(self.registration.scope);
 const APP_PAGES=new Set(['app.html','index.html','recette-v7.html','recette-v8-3.html','recette-v8-4-1.html','recette-v8-4.html']);
