@@ -1,54 +1,83 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#151b42"><title>FPS 276 — Réinitialisation</title>
-<link rel="icon" href="./fps276-icon-v8-192.png"><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#26305d,#080d20 75%);color:#fff;font:16px system-ui;padding:20px}main{width:min(100%,440px);padding:24px;border:1px solid #414a72;border-radius:20px;background:#11182f}h1{font-size:25px;margin:12px 0}img{width:62px}label{display:block;margin:16px 0 6px}input,button{width:100%;font:inherit;border:1px solid #555e81;border-radius:10px;padding:12px}input{background:#080d20;color:#fff}button{background:#e8c665;color:#161b2d;font-weight:700;margin:18px 0;cursor:pointer}button:disabled{opacity:.55}p{line-height:1.55}a{color:#f5d76e}form[hidden]{display:none}
-</style></head><body><main><img src="./fps276-icon-v8-192.png" alt="FPS 276"><h1>Nouveau mot de passe</h1><p id="notice" role="status" aria-live="polite">Vérification du lien sécurisé…</p>
-<form id="recovery" hidden><label for="pw">Nouveau mot de passe (12 caractères minimum)</label><input id="pw" type="password" minlength="12" maxlength="128" autocomplete="new-password" required><label for="confirm">Confirmation du mot de passe</label><input id="confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required><button id="save" type="submit">Enregistrer mon mot de passe</button></form>
-<p><a href="./app.html">Retour à la connexion</a></p><noscript>JavaScript est indispensable pour vérifier ce lien.</noscript></main>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#151b42">
+<title>FPS 276 — Mot de passe oublié</title><link rel="icon" href="./fps276-icon-v8-192.png">
+<style>
+:root{color-scheme:dark;--bg:#090e22;--panel:#172039;--border:#39435d;--fg:#f6f7fb;--muted:#b7c1d9;--gold:#e5c773;--red:#c91e32}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 20% 0,#243264 0,transparent 58%),var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,sans-serif;padding:24px max(16px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-bottom))}
+main{width:min(100%,440px);padding:24px;border:1px solid var(--border);border-radius:24px;background:var(--panel);box-shadow:0 20px 70px #0005}header{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:20px}header img{width:48px;height:48px;border-radius:12px}header strong{display:block;font-size:16px}header small{color:var(--muted);font-size:13px}
+h1{font-size:25px;line-height:1.2;margin:16px 0 12px}p{margin:10px 0;color:var(--muted)}.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 10px}.steps li{height:4px;flex:1;background:var(--border);border-radius:6px}.steps li.done{background:var(--gold)}.phase{font-size:13px;color:var(--gold);font-weight:650;margin:4px 0}
+label{display:block;margin:16px 0 7px;font-size:14px;font-weight:650}input,button{width:100%;font:inherit;border:1px solid var(--border);border-radius:12px;padding:13px 14px;min-height:48px}input{background:#0b1229;color:var(--fg);outline-offset:3px}input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button{color:#fff;font-weight:700;cursor:pointer;background:var(--red);border:none;margin-top:20px}button:disabled,input:disabled{opacity:.55;cursor:not-allowed}.secondary{background:transparent;border:1px solid var(--border);color:var(--fg);margin-top:10px}.quiet{background:none;color:var(--gold);margin-top:4px;border:none;font-weight:600}.code{letter-spacing:.31em;font-size:27px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;padding-inline:12px}.email{overflow-wrap:anywhere;color:var(--fg);font-weight:650}.notice{font-size:14px;line-height:1.45;margin:18px 0 0;white-space:pre-line}.notice.error{border-left:3px solid #fb7185;padding-left:10px;color:#fecdd3}.notice.good{color:#a7f3d0}.footer{border-top:1px solid var(--border);margin-top:22px;padding-top:16px;text-align:center}a{color:var(--gold);font-size:14px;text-decoration:none}.done-icon{width:44px;height:44px;display:grid;place-items:center;background:#174d3e;color:#a7f3d0;border-radius:50%;font-size:25px}[hidden]{display:none!important}
+@media(max-width:350px){main{padding:18px}h1{font-size:23px}.code{letter-spacing:.22em}}
+</style></head>
+<body><main>
+<header><img src="./fps276-icon-v8-192.png" alt=""><div><strong>France Premier Secours 276</strong><small>Gestion opérationnelle</small></div></header>
+<ol id="steps" class="steps" aria-hidden="true"><li class="done"></li><li></li><li></li></ol><p id="phase" class="phase">Étape 1 sur 3</p>
+<h1 id="heading" tabindex="-1">Mot de passe oublié</h1>
+<form id="request" novalidate>
+<p>Renseigne l’adresse e-mail associée à ton compte FPS 276.</p>
+<label for="mail">Adresse e-mail</label><input id="mail" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="prenom@exemple.fr" required>
+<button id="send" type="submit" disabled>Recevoir mon code</button></form>
+<form id="verification" hidden novalidate>
+<p>Si l’adresse est associée à un compte, un code a été envoyé à :</p><p id="recipient" class="email"></p>
+<label for="code">Code de sécurité à six chiffres</label><input id="code" class="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" spellcheck="false" placeholder="000000" required>
+<button id="verify" type="submit">Vérifier le code</button>
+<button id="resend" class="secondary" type="button">Renvoyer le code</button>
+<button id="editMail" class="quiet" type="button">Modifier l’adresse e-mail</button>
+</form>
+<form id="recovery" hidden novalidate>
+<p>Choisis un nouveau mot de passe de 12 caractères minimum.</p>
+<label for="pw">Nouveau mot de passe</label><input id="pw" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+<label for="confirm">Confirmer le mot de passe</label><input id="confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+<button id="save" type="submit">Enregistrer mon mot de passe</button></form>
+<section id="success" hidden><div class="done-icon" aria-hidden="true">✓</div><p>Tu peux te reconnecter avec ton matricule et ton nouveau mot de passe.</p></section>
+<p id="notice" class="notice" role="status" aria-live="polite">Connexion au service sécurisé…</p>
+<div class="footer"><a id="back" href="./app.html">← Retour à la connexion</a></div>
+<noscript>JavaScript est indispensable pour la récupération du compte.</noscript></main>
 <script type="module">
+import {makeRecovery902,legacyParams902,clearOrdinarySession902} from './recuperation-v902.mjs';
 const $=id=>document.getElementById(id);
-const hash=new URLSearchParams(location.hash.slice(1)), query=new URLSearchParams(location.search);
-const type=hash.get('type')||query.get('type');
-const tokenHash=query.get('token_hash'),access=hash.get('access_token'),refresh=hash.get('refresh_token');
-const invalid=hash.has('error')||hash.has('error_code')||query.has('error')||query.has('error_code');
-history.replaceState(null,'',location.pathname); // Ne jamais laisser de jetons dans l'URL.
-let recoveryClient=null,verifiedUser=null,busy=false;
-async function activeAccount(){
- const {data:userData,error:userError}=await recoveryClient.auth.getUser();
- if(userError||!userData?.user||!userData.user.email_confirmed_at)throw Error('Compte indisponible.');
- const {data,error}=await recoveryClient.rpc('mon_compte_v821');
- if(error||data?.actif!==true)throw Error('Compte inactif ou indisponible.');
- return userData.user.id;
+let legacy=legacyParams902(location.hash,location.search);
+// Retirer les anciens jetons de l'URL avant de charger le SDK distant.
+history.replaceState(null,'',location.pathname);
+let flow=null,timer=null,lastPhase=null;
+function note(message,kind=''){ $('notice').textContent=message;$('notice').className='notice'+(kind?' '+kind:''); }
+function render(){
+ if(!flow)return;
+ const s=flow.state(),index={email:1,code:2,password:3,done:3}[s.phase];
+ $('request').hidden=s.phase!=='email';$('verification').hidden=s.phase!=='code';$('recovery').hidden=s.phase!=='password';$('success').hidden=s.phase!=='done';
+ $('phase').hidden=s.phase==='done';$('steps').hidden=s.phase==='done';
+ $('phase').textContent='Étape '+index+' sur 3';
+ [...$('steps').children].forEach((li,i)=>li.classList.toggle('done',i<index));
+ $('heading').textContent=({email:'Mot de passe oublié',code:'Vérification du code',password:'Nouveau mot de passe',done:'Mot de passe modifié'})[s.phase];
+ $('recipient').textContent=s.email;
+ const cooldown=s.resendSeconds>0,verifyCooldown=s.verifySeconds>0;
+ $('send').disabled=s.busy||cooldown;$('send').textContent=cooldown?'Réessayer dans '+s.resendSeconds+' s':'Recevoir mon code';
+ $('resend').disabled=s.busy||cooldown;$('resend').textContent=cooldown?'Renvoyer dans '+s.resendSeconds+' s':'Renvoyer le code';
+ $('verify').disabled=s.busy||verifyCooldown;$('verify').textContent=verifyCooldown?'Réessayer dans '+s.verifySeconds+' s':'Vérifier le code';
+ $('editMail').disabled=s.busy;$('save').disabled=s.busy;
+ for(const id of ['mail','code','pw','confirm'])$(id).disabled=s.busy;
+ $('back').setAttribute('aria-disabled',String(s.busy));
+ if(lastPhase!==s.phase){lastPhase=s.phase;if(s.phase==='done')clearInterval(timer);const target=({email:'mail',code:'code',password:'pw',done:'heading'})[s.phase];if(!s.busy)$(target).focus({preventScroll:true});}
 }
-async function initialize(){
- try {
-  if(invalid||type!=='recovery'||!(tokenHash||(access&&refresh)))throw Error('Lien absent ou invalide.');
-  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  recoveryClient=createClient('https://llenajxazrnsmpppttjf.supabase.co','sb_publishable_G4pjEb6RAz1UwAgOkoFQvg_8G1BI90l',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'fps276-recovery-isolated-v8221'}});
-  const result=tokenHash?await recoveryClient.auth.verifyOtp({token_hash:tokenHash,type:'recovery'}):await recoveryClient.auth.setSession({access_token:access,refresh_token:refresh});
-  if(result.error||!result.data?.session)throw Error('Lien expiré ou invalide.');
-  verifiedUser=await activeAccount();
-  $('notice').textContent='Lien vérifié. Choisis ton nouveau mot de passe.';
-  $('recovery').hidden=false;
- }catch{
-  $('notice').textContent='Lien invalide, expiré ou compte indisponible. Retourne à la connexion et demande un nouveau lien.';
- }
+async function perform(action,loading,success){
+ if(!flow||flow.state().busy)return;
+ note(loading);
+ try{const promise=action();render();const result=await promise;note(typeof success==='function'?success(result):success,'good');}
+ catch(e){note(e?.message||'Opération impossible. Réessaie plus tard.','error');}
+ finally{render();}
 }
-$('recovery').onsubmit=async e=>{
- e.preventDefault();if(!verifiedUser||busy||!$('recovery').reportValidity())return;
- const password=$('pw').value;
- if(password.length<12||password!==$('confirm').value){$('notice').textContent='Les mots de passe doivent correspondre et comporter au moins 12 caractères.';return;}
- busy=true;$('save').disabled=true;$('notice').textContent='Enregistrement en cours…';
- try{
-  if(await activeAccount()!==verifiedUser)throw Error('Session non vérifiée.');
-  const {error}=await recoveryClient.auth.updateUser({password});if(error)throw error;
-  verifiedUser=null;$('recovery').hidden=true;$('pw').value='';$('confirm').value='';
-  $('notice').textContent='Mot de passe modifié. Reviens à la connexion avec ton matricule.';
-  try{await recoveryClient.auth.signOut({scope:'global'});}catch{}
-  // Révoquer également la session locale ordinaire sur cet appareil.
-  try{localStorage.removeItem('fps276-recette-session-v8');}catch{}
- }catch{$('notice').textContent='Modification refusée ou lien expiré. Vérifie ton mot de passe ou demande un nouveau lien.';}
- finally{busy=false;$('save').disabled=false;}
-};
-initialize();
+$('request').onsubmit=e=>{e.preventDefault();if(!$('request').reportValidity())return;const mail=$('mail').value;perform(()=>flow.requestCode(mail),'Envoi de la demande…','Vérifie tes e-mails et les courriers indésirables.');};
+$('verification').onsubmit=e=>{e.preventDefault();if(!$('verification').reportValidity())return;const code=$('code').value;$('code').value='';perform(()=>flow.verifyCode(code),'Vérification du code…','Code vérifié.');};
+$('resend').onclick=()=>{$('code').value='';perform(()=>flow.requestCode(),'Demande d’un nouveau code…','Si l’adresse correspond à un compte, un nouveau code a été envoyé.');};
+$('editMail').onclick=()=>{if(flow?.changeEmail()){$('code').value='';$('mail').value='';note('');render();}};
+$('recovery').onsubmit=e=>{e.preventDefault();if(!$('recovery').reportValidity())return;const password=$('pw').value,confirmation=$('confirm').value;
+ perform(async()=>{try{return await flow.setPassword(password,confirmation);}finally{$('pw').value='';$('confirm').value='';}},'Enregistrement…',s=>s.revocationConfirmed?'Mot de passe enregistré.':'Mot de passe enregistré. La fermeture des autres sessions n’a pas pu être confirmée.');};
+$('back').onclick=async e=>{if(!flow)return;if(flow.state().busy){e.preventDefault();return;}e.preventDefault();try{await flow.abandon();}finally{location.assign('./app.html');}};
+try{
+ const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+ const client=createClient('https://llenajxazrnsmpppttjf.supabase.co','sb_publishable_G4pjEb6RAz1UwAgOkoFQvg_8G1BI90l',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'fps276-recovery-isolated-v902'}});
+ flow=makeRecovery902(client,{redirectTo:new URL('./reinitialisation.html',location.href).href,clearOrdinary:uid=>clearOrdinarySession902(localStorage,uid)});
+ note('');render();timer=setInterval(render,500);
+ if(legacy){const params=legacy;legacy=null;await perform(()=>flow.openLegacy(params),'Vérification de l’ancien lien…','Lien vérifié. Choisis ton nouveau mot de passe.');}
+}catch{note('Connexion au service impossible. Vérifie ton accès Internet puis recharge cette page.','error');}
 </script></body></html>

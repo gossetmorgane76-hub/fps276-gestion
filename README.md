@@ -1,3 +1,9 @@
+# FPS 276 — V9.0.2 (correctif récupération)
+
+**Installation : lire A-LIRE_CORRECTIF_V9.0.2.md.** Publier le frontend avant de modifier le modèle Recovery dans Supabase. Aucune nouvelle migration SQL pour la V9.0.2.
+
+---
+
 # FPS 276 — V9.0.1 (correctif de recette)
 
 **Installation : lire A-LIRE_CORRECTIF_V9.0.1.md.** Ne pas rejouer les anciennes migrations.
