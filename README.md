@@ -1,3 +1,7 @@
+# V9.0.3 — accès terrain aux sorties de consommables
+
+Voir **A-LIRE_CORRECTIF_V9.0.3.md** pour la migration et les quatre fichiers à publier. Aucun changement de mail ou de moteur de stock.
+
 # FPS 276 — V9.0.2 (correctif récupération)
 
 **Installation : lire A-LIRE_CORRECTIF_V9.0.2.md.** Publier le frontend avant de modifier le modèle Recovery dans Supabase. Aucune nouvelle migration SQL pour la V9.0.2.

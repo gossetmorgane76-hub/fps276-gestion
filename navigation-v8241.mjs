@@ -10,6 +10,7 @@ const entries=[
  ['vehicles','▣','Véhicules','Parc, contrôles et carburant',r=>!!r],
  ['bags','✚','Sacs de secours','Sacs et inventaires selon habilitation',r=>!!r],
  ['qr','▦','Scanner QR Code','Accéder à une fiche selon tes habilitations',r=>!!r],
+ ['sorties','−','Sortie consommables','Kindarena et Container DPS',controller],
  ['inventories','▤','Inventaires','Inventaires et contrôles autorisés',controller],
  ['units','◇','Unités logistiques','Sites, dotations et contrôles',controller],
  ['anomalies','!','Anomalies','Déclarer et suivre',controller],
