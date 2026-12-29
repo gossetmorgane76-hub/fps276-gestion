@@ -301,7 +301,7 @@ async function atomicInventory50(kind,car,session,line){
   flags.details_existants=oldLots.length+oldEquipment.length>0;
   el('p','Attendu : '+l.quantite_attendue+' '+(l.unite||'')+' · Minimum : '+l.minimum_operationnel,p);
   if(l.emplacement)line822(p,'Emplacement',l.emplacement);
-  if(flags.oxygene)message84(p,'Bouteille '+(l.capacite_bouteille_litres??'—')+' L · Seuil de dotation '+(l.pression_minimale_bars??'—')+' bars. Renseigne uniquement les mesures réellement constatées.');
+  if(flags.oxygene)message84(p,'Pression minimale opérationnelle : '+(l.pression_minimale_bars==null?'Non renseignée':l.pression_minimale_bars+' bars'));
   const f=el('form',null,p);f.className='v822Form rc50-form';
   const field=(parent,label,type,opts={})=>formField822(parent,label,type,opts);
   const stateOptions=states=>[['','Choisir'],...states.map(x=>[x,human84(x)])];
