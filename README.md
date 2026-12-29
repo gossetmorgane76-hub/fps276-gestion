@@ -1,3 +1,7 @@
+# V9.0.4 — finition de l’interface et inventaires
+
+Voir **A-LIRE_CORRECTIF_V9.0.4.md**. Le nouveau SQL est strictement en lecture ; aucune finalisation automatique ni modification de données. Mettre à jour app.html, fps276-version.json et fps276-sw.js seulement.
+
 # V9.0.3 — accès terrain aux sorties de consommables
 
 Voir **A-LIRE_CORRECTIF_V9.0.3.md** pour la migration et les quatre fichiers à publier. Aucun changement de mail ou de moteur de stock.

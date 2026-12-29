@@ -119,5 +119,5 @@ test('V902 : modèle Recovery à code uniquement et session mémoire isolée ; l
  assert.match(read('mails/02-changement-adresse-confirmation.html'),/ConfirmationURL/);assert.match(read('mails/05-invitation.html'),/ConfirmationURL/);
  assert.match(page,/persistSession:false,autoRefreshToken:false,detectSessionInUrl:false/);assert.match(page,/autocomplete="one-time-code"/);assert.match(page,/history\.replaceState/);
  assert.match(app,/location\.assign\(new URL\('\.\/reinitialisation\.html',location\.href\)\.href\)/);assert.doesNotMatch(app,/resetPasswordForEmail/);
- assert.match(sw,/fps276-offline-v903/);assert.match(sw,/name==='reinitialisation.html'/);assert.doesNotMatch(sw,/STATIC=\[[^\]]*recuperation-v902/);
+ assert.match(sw,/fps276-offline-v904/);assert.match(sw,/name==='reinitialisation.html'/);assert.doesNotMatch(sw,/STATIC=\[[^\]]*recuperation-v902/);
 });
